@@ -15,6 +15,9 @@ There are two kinds of release:
 
 ## Making a data release
 
+On the cluster, [nextflow_release_scripts/](nextflow_release_scripts/README.md) runs all of this, and the upload, in
+one command. What it runs is described here.
+
 Run the image's steps in order on a fresh project directory. Scripts are at `/app/python` and run from any working
 directory. No versions need to be given:
 
