@@ -1,5 +1,6 @@
 // rendered from sealed workflow phenologs_release (pipeline phenologs_release) — edit params.yaml / samples.csv, not this file
 // 2 stage(s) over 17 how-to command(s), each stage run once per samples.csv row; every process runs its sealed command(s) with the placeholders bound.
+// UPLOAD_RELEASE (the upload to the bucket) was added by hand afterwards, it is not part of the sealed workflow.
 
 nextflow.enable.dsl = 2
 
@@ -31,6 +32,11 @@ params.samplesheet = 'samples.csv'
 params.outdir = 'results'
 // How outputs are published: copy, or link (a hard link, so no second copy on disk; results/ and work/ must share a filesystem).
 params.publish_dir_mode = 'copy'
+// UPLOAD — true or false; true uploads the release to BUCKET once it is built (sbatch launcher.sh --upload); used by UPLOAD_RELEASE.
+// Off unless asked for, so a proof run never replaces what is published.
+params.upload = false
+// BUCKET — a value; where releases are published: <bucket>/<kg date>/disease/, <bucket>/<kg date>/phenotype/ and <bucket>/releases.json; used by UPLOAD_RELEASE.
+params.bucket = 'gs://data-public-monarchinitiative/phenologs/alpha'
 
 // declared(name, results): whether a file a stage wrote is one of the results it publishes;
 // `results` are the output block's own names, a glob where the sealed run named the file per row.
@@ -101,6 +107,23 @@ process BUILD_RELEASE {
     """
 }
 
+// the upload · gcloud · no image, the cluster's gcloud module (nextflow.config) · added by hand, runs only with --upload
+// The two networks go up first and releases.json last, so the website never lists a release before its files are there.
+// The inputs arrive as links into BUILD_RELEASE's work folder and gcloud skips links, so readlink -f hands it the real paths.
+process UPLOAD_RELEASE {
+    tag { meta.sample }
+
+    input:
+    tuple val(meta), path('disease'), path('phenotype'), path('releases.json')
+
+    script:
+    """
+    gcloud storage rsync -r \$(readlink -f disease) ${params.bucket}/${meta.kg_date}/disease
+    gcloud storage rsync -r \$(readlink -f phenotype) ${params.bucket}/${meta.kg_date}/phenotype
+    gcloud storage cp \$(readlink -f releases.json) ${params.bucket}/releases.json
+    """
+}
+
 workflow {
     if (workflow.profile.tokenize(',').contains('slurm') && !workflow.container)
         error "nextflow.config, profile slurm: process.container is empty; set it to the .sif built from image sha256:05de472c32557ae58c2a8c0e1d12b0e0333b70b8627ba8c00f1c11ad7c03ce37"
@@ -123,4 +146,6 @@ workflow {
     rows_named = NAME_RELEASE.out.kg_version_txt
         .map { meta, f -> def v = f.text.readLines()[0]?.trim() ?: ''; if (!(v ==~ /[A-Za-z0-9][A-Za-z0-9._-]*/)) error "NAME_RELEASE wrote '${v}' to kg_version.txt, which cannot name results/<sample>/"; meta + [sample: v, kg_date: v] }
     BUILD_RELEASE(rows_named)
+    if (params.upload)
+        UPLOAD_RELEASE(BUILD_RELEASE.out.disease.join(BUILD_RELEASE.out.phenotype).join(BUILD_RELEASE.out.releases_json))
 }

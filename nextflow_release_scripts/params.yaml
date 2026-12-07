@@ -22,3 +22,7 @@ samplesheet: samples.csv
 outdir: results
 # How outputs are published: copy, or link (a hard link, so no second copy on disk; results/ and work/ must share a filesystem).
 publish_dir_mode: copy
+# UPLOAD — true or false; true uploads the release to BUCKET once it is built. Off here, so a release is uploaded only when asked for: sbatch launcher.sh --kg_version <date> --upload; used by UPLOAD_RELEASE
+upload: false
+# BUCKET — where releases are published: <bucket>/<kg date>/disease/, <bucket>/<kg date>/phenotype/ and <bucket>/releases.json; used by UPLOAD_RELEASE
+bucket: gs://data-public-monarchinitiative/phenologs/alpha
