@@ -1,28 +1,13 @@
-# rendered from sealed workflow phenologs_release (pipeline phenologs_release) — edit this file and samples.csv, not main.nf
-# Every value is what the sealed run was validated with. WHERE the pipeline runs — which
-# image, on which machine — is nextflow.config's business, never this file's.
-# KG_VERSION — a value; a literal; format value; the Monarch KG release to build, a release date (2026-03-06): what 01 downloads and the name of the release; used by NAME_RELEASE
-kg_version: '2026-03-06'
-# KG_DATE — looked up at run time by NAME_RELEASE, the first line of kg_version.txt; it names results/<sample>/ and is not set here.
-# N_TRIALS — a value; a literal; format value; random trials for the FDR null: 1000 for a release, 1 for a proof; used by BUILD_RELEASE
-n_trials: 1000
-# SEED — a value; a literal; format value; seed of the random trials: 1 for a release; used by BUILD_RELEASE
-seed: 1
-# FDR — a value; a literal; format value; false discovery rate of the phenologs the rankings use: 0.05; used by BUILD_RELEASE
-fdr: '0.05'
-# KNEIGHBS — a value; a literal; format value; nearest phenologs per term in the rankings: 1000 for a release, 10 for a proof; used by BUILD_RELEASE
-kneighbs: 1000
-# RANK_METRIC — a value; a literal; format value; ranking metric: hg (hypergeometric); used by BUILD_RELEASE
-rank_metric: hg
-# DUCKDB_MEMORY — a value; a literal; format value; memory DuckDB may use building the release tables (07): 4GB for a proof, 64GB on a 256 GB node; used by BUILD_RELEASE
-duckdb_memory: 64GB
-# The samplesheet: one row per sample, columns sample.
-samplesheet: samples.csv
-# Where published outputs land.
-outdir: results
-# How outputs are published: copy, or link (a hard link, so no second copy on disk; results/ and work/ must share a filesystem).
-publish_dir_mode: copy
-# UPLOAD — true or false; true uploads the release to BUCKET once it is built. Off here, so a release is uploaded only when asked for: sbatch launcher.sh --kg_version <date> --upload; used by UPLOAD_RELEASE
-upload: false
-# BUCKET — where releases are published: <bucket>/<kg date>/disease/, <bucket>/<kg date>/phenotype/ and <bucket>/releases.json; used by UPLOAD_RELEASE
-bucket: gs://data-public-monarchinitiative/phenologs/alpha
+# The settings of a release. One given on the sbatch line wins for that run, for example
+#   sbatch launcher.sh --kg_version 2026-12-02 --n_trials 1 --kneighbs 10 --duckdb_memory 4GB
+# The KG date (--kg_version) is not here on purpose, it is given on the sbatch line every time.
+
+n_trials: 1000         # random trials behind the FDR (1 for a quick proof run)
+seed: 1                # seed of the random trials, so a release can be rebuilt exactly
+fdr: '0.05'            # false discovery rate of the phenologs the rankings use
+kneighbs: 1000         # nearest phenologs per term in the rankings (10 for a quick proof run)
+rank_metric: hg        # ranking metric, hg is hypergeometric
+duckdb_memory: 64GB    # memory step 07 may use to build the release tables (4GB for a quick proof run)
+
+upload: false          # true, or --upload on the sbatch line, publishes the release once it is built
+bucket: gs://data-public-monarchinitiative/phenologs/alpha      # where a release is published
