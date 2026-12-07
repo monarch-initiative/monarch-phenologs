@@ -247,10 +247,15 @@ def fill_in_graph_with_edges(edges_filepath, graph):
         
         # Read header line and create data structure to map column names back to column indices
         h = {v:i for i,v in enumerate(infile.readline().strip('\r').strip('\n').split('\t'))}
+        ncols = len(h)
         
         # Read through file and fill in taxon specific gene-->phenotype networks
         for line in infile:
             cols = line.strip('\r').strip('\n').split('\t')
+            
+            # Some rows have line breaks or tabs inside a cell, so a line is not always one full row. None are edge types we use
+            if len(cols) != ncols:
+                continue
             pred = cols[h["predicate"]]
             cat = cols[h['category']]
             
