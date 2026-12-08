@@ -92,5 +92,12 @@ What a run leaves in the release directory:
       gcloud storage ls gs://data-public-monarchinitiative/phenologs/alpha/      # lists the releases when the login works
 
 - **The image.** `container` in `nextflow.config` is the image file (`.sif`) the python steps run in. New pipeline
-  code needs a new one: build and pull it as in [RELEASING.md](../RELEASING.md#making-an-image), then put its path
-  there.
+  code needs a new one. Build it on GitHub (Actions tab, Build Image, Run workflow, from main); the run's summary
+  shows its tag, a date and time such as `2026-10-19-2315`. Then pull it on the cluster and put the new file's path
+  in `container`:
+
+      module load apptainer/1.5.0
+      apptainer registry login --username <github user> docker://ghcr.io      # once, asks for a GitHub token
+      apptainer pull docker://ghcr.io/monarch-initiative/monarch-phenologs:<tag>      # writes monarch-phenologs_<tag>.sif here
+
+  The package is private, so the login needs a GitHub classic personal access token with `read:packages`.
