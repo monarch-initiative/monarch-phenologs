@@ -1,0 +1,13 @@
+# The settings of a release. One given on the sbatch line wins for that run, for example
+#   sbatch launcher.sh --kg_version 2026-12-02 --n_trials 1 --kneighbs 10 --duckdb_memory 4GB
+# The KG date (--kg_version) is not here on purpose, it is given on the sbatch line every time.
+
+n_trials: 1000         # random trials behind the FDR (1 for a quick proof run)
+seed: 1                # seed of the random trials, so a release can be rebuilt exactly
+fdr: '0.05'            # false discovery rate of the phenologs the rankings use
+kneighbs: 1000         # nearest phenologs per term in the rankings (10 for a quick proof run)
+rank_metric: hg        # ranking metric, hg is hypergeometric
+duckdb_memory: 64GB    # memory step 07 may use to build the release tables (4GB for a quick proof run)
+
+upload: false          # true, or --upload on the sbatch line, publishes the release once it is built
+bucket: gs://data-public-monarchinitiative/phenologs/alpha      # where a release is published

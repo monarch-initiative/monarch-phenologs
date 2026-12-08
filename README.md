@@ -46,12 +46,12 @@ Step 01 downloads the newest Monarch KG release and the PHENIO it was built with
 `monarch_kg/versions.json` for the later steps. Steps 03 to 06 run once per prediction network, disease and phenotype.
 After the last ranking, `python/07_build_release.py -p path/to/project_dir -prd <network>` writes that network's
 release (what the dashboard reads and the bucket holds) to `path/to/project_dir/release/`.
-`RELEASING.md` has every step of a release and how it is published; `dashboard/README.md` has the site.
+`nextflow_release_scripts/README.md` has how a release is built and published on the cluster; `dashboard/README.md` has the site.
 
 `tests/run_pipeline.sh` runs every step on a slice with tiny parameters; `PY=.venv/bin/python` selects
 the interpreter. To change a dependency, edit `pyproject.toml`, run `uv lock`, and re-run the tests.
 The Dockerfile installs the same lock into `python:3.10-slim`. The Build Image workflow (Actions tab) builds it as
-`ghcr.io/monarch-initiative/monarch-phenologs` (see `RELEASING.md`), and the Test workflow runs the tests on every
+`ghcr.io/monarch-initiative/monarch-phenologs` (see `nextflow_release_scripts/README.md`), and the Test workflow runs the tests on every
 pull request.
 
 ## Methods

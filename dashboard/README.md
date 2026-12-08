@@ -99,7 +99,7 @@ listed, so `releases.json` lists the releases.
   shows at once, and says so when there is none yet.
 - **Local data.** Served by `serve.py`, the site reads the run's `release/` folder instead, and `serve.py` lists the
   releases found there. `?data=<url>` points the site at any other releases folder.
-- **Publishing.** See `RELEASING.md`.
+- **Publishing.** See `nextflow_release_scripts/README.md`.
 - **Layout only grows.** A release folder never changes once uploaded. Later builds may add tables and columns, but
   never rename or remove one. Each release block's `schema` (`SCHEMA` in `phenologs_release_utils.py`) tells the site
   what that release has, and the site says when a release has a layout it doesn't read.
