@@ -53,6 +53,14 @@ process UPLOAD_RELEASE {
 }
 
 workflow {
+    // runs/<stamp>/params.json: every setting as this run resolved it, written before any job runs.
+    // nextflow.config writes trace.txt, report.html and timeline.html there.
+    // The stamp is left out of params.json so the file re-runs as -params-file.
+    run_dir = file("runs/${params.run_stamp}")
+    run_dir.mkdirs()
+    run_dir.resolve('params.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(params.findAll { k, v -> k != 'run_stamp' }))
+    log.info "run records: runs/${params.run_stamp}/\n"
+
     // Stops here, before any job is submitted, when the date is missing or is not a date (latest does not work)
     if (!(params.kg_version ==~ /\d{4}-\d{2}-\d{2}/))
         error "Give the KG date to build: sbatch launcher.sh --kg_version 2026-12-02"

@@ -20,18 +20,18 @@ module load apptainer/1.5.0 nextflow/25.04.7
 # may not be able to write there, so it lives inside this directory.
 export NXF_HOME="$PWD/.nextflow_home"
 
-# Each run keeps its records in runs/<stamp>/: this job's .out and .err (SLURM opened them here,
-# before the stamp existed), the command and settings it ran with, and Nextflow's log, trace and reports.
+# One directory per run, runs/<stamp>/, never overwritten: params.json, trace.txt, report.html,
+# timeline.html, nextflow.log and this job's .out and .err. The stamp is taken here so Nextflow's
+# own log can join them: -log is read before anything else, and --run_stamp hands the same stamp
+# to nextflow.config and main.nf.
 RUN_STAMP=$(date +%Y%m%d_%H%M%S)
+# SLURM opened this job's .out and .err beside launcher.sh, before the stamp existed. Moved
+# under the run's records they keep filling.
 mkdir -p "runs/$RUN_STAMP"
 for f in "${SLURM_JOB_NAME:-}-${SLURM_JOB_ID:-}".{out,err}; do
     if [ -e "$f" ]; then mv "$f" "runs/$RUN_STAMP/"; fi
 done
-echo "sbatch launcher.sh $*" > "runs/$RUN_STAMP/command.txt"
-cp params.yaml "runs/$RUN_STAMP/"
 
 # -resume reuses what an earlier launch already finished. "$@" is whatever followed launcher.sh
 # on the sbatch line, it wins over params.yaml for this run.
-nextflow -log "runs/$RUN_STAMP/nextflow.log" run main.nf -params-file params.yaml -resume \
-    -with-trace "runs/$RUN_STAMP/trace.txt" -with-report "runs/$RUN_STAMP/report.html" \
-    -with-timeline "runs/$RUN_STAMP/timeline.html" "$@"
+nextflow -log "runs/$RUN_STAMP/nextflow.log" run main.nf -params-file params.yaml -resume --run_stamp "$RUN_STAMP" "$@"

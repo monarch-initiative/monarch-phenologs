@@ -46,17 +46,20 @@ sbatch launcher.sh --kg_version <date> --upload
 
 | File | What it holds | Edit it when |
 |---|---|---|
-| `launcher.sh` | The job you submit. It starts Nextflow and gathers the run's records. | The email address changes. |
+| `launcher.sh` | The job you submit. It starts Nextflow and names the run's `runs/<stamp>/` folder. | The email address changes. |
 | `main.nf` | The steps and their order. | A step is added, or its command changes. |
 | `params.yaml` | The settings of a release: trials, FDR, neighbors, the bucket. | A setting should change for every run. |
-| `nextflow.config` | The cluster side: the image, and the cpus, memory and time each job asks for. | There is a new image, or a job ran out of time or memory. |
+| `nextflow.config` | The cluster side: the image, the cpus, memory and time each job asks for, and the run records. | There is a new image, or a job ran out of time or memory. |
 
 What a run leaves in the release directory:
 
 - `results/<kg date>/` holds the release (`disease/`, `phenotype/`, `releases.json`), plus `species_data/` and
   `phenologs_results/`.
-- `runs/<stamp>/` holds the run's records: the command, the settings, the logs, and `trace.txt` with each job's
-  status, time and memory.
+- `runs/<stamp>/` holds everything about one run, and is never overwritten:
+  - `params.json` has every setting as the run used it, sbatch line included. It works as a `-params-file`.
+  - `trace.txt` has each job's status, time, memory, image and work folder.
+  - `nextflow.log` and the job's `.out` and `.err` are the logs. The log's first line is the full command.
+  - `report.html` and `timeline.html` are Nextflow's summaries.
 - `work/` holds Nextflow's working files. It is big, and only needed until the release is published.
 
 ## Things to know
