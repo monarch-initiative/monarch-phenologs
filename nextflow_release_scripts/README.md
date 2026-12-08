@@ -60,6 +60,8 @@ What a run leaves in the release directory:
   - `trace.txt` has each job's status, time, memory, image and work folder.
   - `nextflow.log` and the job's `.out` and `.err` are the logs. The log's first line is the full command.
   - `report.html` and `timeline.html` are Nextflow's summaries.
+  - `main.nf`, `nextflow.config` and `launcher.sh` are copies of the files as that run used them. To see what
+    changed between two runs: `diff runs/<stamp>/main.nf runs/<other stamp>/main.nf`.
 - `work/` holds Nextflow's working files. It is big, and only needed until the release is published.
 
 ## Things to know
